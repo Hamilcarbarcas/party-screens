@@ -135,7 +135,7 @@ export async function setSceneOverride(scene, userId, patch) {
   if (!game.user.isGM || !scene) return;
   const update = {};
   for (const [key, value] of Object.entries(patch)) {
-    if (value === null) update[`flags.${MODULE_ID}.displays.${userId}.-=${key}`] = null;
+    if (value === null) update[`flags.${MODULE_ID}.displays.${userId}.${key}`] = _del;
     else update[`flags.${MODULE_ID}.displays.${userId}.${key}`] = value;
   }
   await scene.update(update);
@@ -149,7 +149,7 @@ export function cameraMode(user = game.user, scene = canvas?.scene) {
 // onChange also fires when a Setting document is first created with an unchanged value.
 function onDisplaysChange(value) {
   const next = foundry.utils.deepClone(value ?? {});
-  if (foundry.utils.objectsEqual(next, displays)) return;
+  if (foundry.utils.equals(next, displays)) return;
 
   const wasDisplay = isDisplayUser();
   displays = next;

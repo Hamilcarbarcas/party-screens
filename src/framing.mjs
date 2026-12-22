@@ -21,15 +21,13 @@ function isDefeated(doc) {
   return !!(doc.combatant?.defeated || doc.actor?.statuses?.has(CONFIG.specialStatusEffects.DEFEATED));
 }
 
+/** On the shown scene and visible from the shown floor. `scene.tokens` holds every floor's tokens. */
 function onScene(doc) {
-  return !!doc && (doc.parent === canvas.scene) && !doc.hidden;
+  return !!doc && (doc.parent === canvas.scene) && !doc.hidden && doc.includedInLevel(canvas.level);
 }
 
 function tokenRect(doc) {
-  const { width, height } = doc.getSize?.() ?? {
-    width: doc.width * canvas.dimensions.size,
-    height: doc.height * canvas.dimensions.size,
-  };
+  const { width, height } = doc.getSize();
   return { x: doc.x, y: doc.y, width, height };
 }
 
@@ -46,9 +44,9 @@ function union(docs) {
   return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
 }
 
-/** Player-owned, unhidden, not defeated (§6.2 `party`). */
+/** Player-owned, unhidden, not defeated, visible from the shown floor (§6.2 `party`). */
 export function partyTokens() {
-  return canvas.scene.tokens.filter((d) => !d.hidden && isPartyActor(d.actor) && !isDefeated(d));
+  return canvas.scene.tokens.filter((d) => onScene(d) && isPartyActor(d.actor) && !isDefeated(d));
 }
 
 /**

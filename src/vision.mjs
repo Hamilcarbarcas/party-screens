@@ -12,9 +12,13 @@ export function isPartyActor(actor) {
   return game.users.some((u) => !u.isGM && !isDisplayUser(u) && actor.testUserPermission(u, "OWNER"));
 }
 
-/** §4.1 without the focus condition. Controlled state is ignored: a display never selects. */
+/**
+ * §4.1 without the focus condition. Controlled state is ignored: a display never selects. Only
+ * tokens on the shown floor see, as in core's own rule, which ours replaces.
+ */
 function canSee(token) {
   if (!canvas.visibility.tokenVision || !token.hasSight) return false;
+  if (token.document.level !== canvas.level?.id) return false;
   if (token.document.hidden) return false;
   return isPartyActor(token.actor);
 }

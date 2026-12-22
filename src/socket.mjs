@@ -26,10 +26,12 @@ export function registerSocket() {
     if (!message?.type) return;
     if (message.to && (message.to !== game.user.id)) return;
     for (const handler of handlers.get(message.type) ?? []) {
+      const fail = (err) => console.error(`${MODULE_ID} | socket "${message.type}" failed`, err);
       try {
-        handler(message);
+        const result = handler(message);
+        if (result instanceof Promise) result.catch(fail);
       } catch (err) {
-        console.error(`${MODULE_ID} | socket "${message.type}" failed`, err);
+        fail(err);
       }
     }
   });

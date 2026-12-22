@@ -75,6 +75,7 @@ function onRenderTracker(app, element, _context, options) {
   if (options.isFirstRender) {
     const at = game.user.getFlag(MODULE_ID, POSITION_FLAG) ?? DEFAULT_POSITION;
     app.setPosition({ top: at.top, left: at.left });
+    app.addEventListener("position", () => trackPosition(app));
   }
   const round = currentCombat()?.round;
   if (round && app.window?.title) app.window.title.textContent = game.i18n.format("COMBAT.Round", { round });
@@ -88,10 +89,8 @@ const savePosition = foundry.utils.debounce(({ top, left }) => {
   game.user.setFlag(MODULE_ID, POSITION_FLAG, { top, left });
 }, 1000);
 
-function trackPosition(wrapped, ...args) {
-  const position = wrapped(...args);
-  if (this.isPopout && position && isDisplayUser() && currentCombat()?.started) savePosition(position);
-  return position;
+function trackPosition(app) {
+  if (isDisplayUser() && currentCombat()?.started) savePosition(app.position);
 }
 
 /* -------------------------------------------- */
@@ -118,7 +117,6 @@ function syncAll() {
 }
 
 export function registerCombat() {
-  libWrapper.register(MODULE_ID, "foundry.applications.sidebar.tabs.CombatTracker.prototype.setPosition", trackPosition, "WRAPPER");
   Hooks.on("renderCombatTracker", onRenderTracker);
   for (const hook of ["createCombat", "updateCombat", "deleteCombat", "canvasReady", HOOK_CHANGED]) {
     Hooks.on(hook, () => syncAll());

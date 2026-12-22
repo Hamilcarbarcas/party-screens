@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Foundry VTT v13
+- Foundry VTT v14
 - Any game system
 - [libWrapper](https://github.com/ruipin/fvtt-lib-wrapper)
 
@@ -87,12 +87,15 @@ not their UI hiding or token selection.
 A screen sees through every token that:
 
 - has vision enabled,
-- isn't hidden, and
+- isn't hidden,
+- is on the floor the screen shows (on a scene with floors), and
 - is owned by a player (a non-GM account that isn't itself a screen).
 
 That holds whether or not the actor's own vision sharing is turned on. A screen never sees through
 anything else, so it only ever shows what the party can see. Selecting a token on a screen doesn't
 narrow its view; [focus](#focus) does.
+
+On a scene with floors, a screen stays on its floor until you send it another with **Send My View**.
 
 ### Focus
 
@@ -138,7 +141,8 @@ The follow modes re-frame once tokens stop moving, not on every step, and fall b
 when there's nothing to follow (no combat, nothing selected). **Follow scale** decides whether they
 zoom to fit or only pan at physical scale. Pan-only is the one to use on a table with minis on it.
 **Maximum follow zoom** stops them zooming in further than a set zoom (1 by default; the panel's
-status line shows a screen's current zoom).
+status line shows a screen's current zoom). On a scene with floors they frame only the tokens seen
+from the screen's floor.
 
 If the chat log is open on a wall screen, framing leaves room for it.
 
@@ -146,7 +150,7 @@ If the chat log is open on a wall screen, framing leaves room for it.
 
 - **Screen frames:** pick the **Party Screens** controls (<i class="fa-solid fa-presentation-screen"></i>
   in the scene controls, beside token and measurement controls) and each connected screen on the
-  scene shows as a labeled frame. Drag a frame to move that screen. Turn the mouse wheel while
+  scene shows as a labeled frame (with the floor's name when it shows another floor than yours). Drag a frame to move that screen. Turn the mouse wheel while
   dragging to zoom it, except at physical scale or in a pan-only follow mode. In a follow mode,
   the zoom lasts until the screen next re-frames, as a drag does; to keep it from zooming in too
   far, set **Maximum follow zoom**.
@@ -156,7 +160,7 @@ If the chat log is open on a wall screen, framing leaves room for it.
 - **Pull-ping:** a GM's pull-ping (Shift while pinging) centers every screen on that spot, at the
   screen's own zoom, as well as moving the players.
 - **Send My View** in the panel: the screen jumps to where you're looking. A physical-scale screen
-  keeps its own zoom.
+  keeps its own zoom. If you're looking at another floor, the screen switches to that floor first.
 - **Reset View** in the panel: back to what the mode shows, dropping any of the moves above.
 
 A table screen remembers where it was on each scene, so reloading it puts the view back under the

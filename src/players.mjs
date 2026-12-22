@@ -37,40 +37,39 @@ export async function stripOwnership(user) {
   });
   if ((choice !== "observer") && (choice !== "remove")) return;
 
-  const key = choice === "observer" ? `ownership.${user.id}` : `ownership.-=${user.id}`;
-  const value = choice === "observer" ? CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER : null;
-  await Actor.implementation.updateDocuments(actors.map((a) => ({ _id: a.id, [key]: value })));
+  const value = choice === "observer" ? CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER : _del;
+  await Actor.implementation.updateDocuments(actors.map((a) => ({ _id: a.id, [`ownership.${user.id}`]: value })));
   ui.notifications.info(game.i18n.format("PARTYSCREENS.Strip.Done", { count: actors.length, user: user.name }));
 }
 
 function onContextOptions(_app, options) {
   options.push(
     {
-      name: game.i18n.localize("PARTYSCREENS.Menu.MakeTable"),
-      icon: '<i class="fa-solid fa-table"></i>',
-      condition: canMark,
-      callback: (li) => setDisplay(li.dataset.userId, "table"),
+      label: "PARTYSCREENS.Menu.MakeTable",
+      icon: "fa-solid fa-table",
+      visible: canMark,
+      onClick: (_event, li) => setDisplay(li.dataset.userId, "table"),
     },
     {
-      name: game.i18n.localize("PARTYSCREENS.Menu.MakeWall"),
-      icon: '<i class="fa-solid fa-tv"></i>',
-      condition: canMark,
-      callback: (li) => setDisplay(li.dataset.userId, "wall"),
+      label: "PARTYSCREENS.Menu.MakeWall",
+      icon: "fa-solid fa-tv",
+      visible: canMark,
+      onClick: (_event, li) => setDisplay(li.dataset.userId, "wall"),
     },
     {
-      name: game.i18n.localize("PARTYSCREENS.Menu.Strip"),
-      icon: '<i class="fa-solid fa-user-slash"></i>',
-      condition: (li) => {
+      label: "PARTYSCREENS.Menu.Strip",
+      icon: "fa-solid fa-user-slash",
+      visible: (li) => {
         const user = userOf(li);
         return game.user.isGM && isDisplayUser(user) && (ownedActors(user).length > 0);
       },
-      callback: (li) => stripOwnership(userOf(li)),
+      onClick: (_event, li) => stripOwnership(userOf(li)),
     },
     {
-      name: game.i18n.localize("PARTYSCREENS.Menu.Remove"),
-      icon: '<i class="fa-solid fa-xmark"></i>',
-      condition: (li) => game.user.isGM && isDisplayUser(userOf(li)),
-      callback: (li) => setDisplay(li.dataset.userId, null),
+      label: "PARTYSCREENS.Menu.Remove",
+      icon: "fa-solid fa-xmark",
+      visible: (li) => game.user.isGM && isDisplayUser(userOf(li)),
+      onClick: (_event, li) => setDisplay(li.dataset.userId, null),
     },
   );
 }

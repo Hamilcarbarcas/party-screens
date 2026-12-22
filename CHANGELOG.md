@@ -38,5 +38,11 @@ matching each release tag.
 - Maximum follow zoom per screen (default 1), so follow modes don't zoom in too far.
 - astora-mod's action tracker as a screen UI option, listing player-owned characters only.
 - API at `game.modules.get("party-screens").api` and the `partyScreensChanged` hook.
+- Scenes with floors: a screen sees only through party tokens on the floor it shows, the follow
+  modes frame only tokens seen from that floor, and **Send My View** from another floor switches
+  the screen to it first. A screen's frame names its floor when it differs from the GM's.
+
+### Changed
+- Requires Foundry VTT v14.
 
 Earlier releases: see the [GitHub Releases page](https://github.com/Hamilcarbarcas/party-screens/releases).

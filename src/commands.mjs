@@ -16,7 +16,7 @@ function send(userId, command, payload = {}) {
 export function sendView(userId) {
   if (!canvas?.ready) return;
   const { x, y } = canvas.stage.pivot;
-  send(userId, "view", { sceneId: canvas.scene.id, x, y, scale: canvas.stage.scale.x });
+  send(userId, "view", { sceneId: canvas.scene.id, levelId: canvas.level?.id ?? null, x, y, scale: canvas.stage.scale.x });
 }
 
 export function centerDisplay(userId, x, y, { instant = false } = {}) {

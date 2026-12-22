@@ -54,6 +54,12 @@ function modeLabel(mode) {
   return mode ? game.i18n.localize(`PARTYSCREENS.Camera.Mode.${mode}`) : "";
 }
 
+/** The display's floor, named only when it is not the one the GM is viewing. */
+function levelLabel(levelId) {
+  if (!levelId || (levelId === canvas.level?.id)) return "";
+  return canvas.scene.levels.get(levelId)?.name ?? "";
+}
+
 function paint(box, user, r) {
   const scale = canvas.stage.scale.x;
   const w = r.w / r.scale;
@@ -64,7 +70,7 @@ function paint(box, user, r) {
   const pad = 4 / scale;
   const [g, label] = box.children;
 
-  label.text = [profile(user)?.label ?? user.name, modeLabel(r.mode)].filter(Boolean).join(" · ");
+  label.text = [profile(user)?.label ?? user.name, modeLabel(r.mode), levelLabel(r.levelId)].filter(Boolean).join(" · ");
   label.scale.set(1 / scale);
   label.position.set(x + band + pad, y + band + pad);
   const lw = label.width + (2 * pad);

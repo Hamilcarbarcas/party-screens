@@ -18,7 +18,7 @@ const ANIMATION = `${MODULE_ID}.camera`;
 const ZOOM = Object.freeze({ min: 0.05, max: 8 });
 /** Modes that keep a commanded view until their target changes (§6.5). */
 const STATIC_MODES = new Set(["fit", "initial"]);
-const FOLLOW_KEYS = ["x", "y", "width", "height", "hidden"];
+const FOLLOW_KEYS = ["x", "y", "width", "height", "hidden", "level"];
 
 let issuing = false;
 /** `{sceneId, x, y, scale}` from the last GM command. */
@@ -27,6 +27,8 @@ let manual = null;
 let selection = null;
 let mirror = null;
 let configKey = null;
+/** A floor switch redraws the canvas with the same scene; only a new scene resets the camera. */
+let drawnSceneId = null;
 let insets = { left: 0, right: 0 };
 let savedZoom = null;
 let observer = null;
@@ -193,10 +195,16 @@ function calibrate({ action, px, pxPerInch }) {
   if ((action === "set") && (pxPerInch > 0)) game.settings.set(MODULE_ID, SETTINGS.pxPerInch, pxPerInch);
 }
 
-function onCamera(message) {
+/** A `view` from another floor switches this display to it first (PS-1); the redraw resolves before the pan. */
+async function onCamera(message) {
   if (!live()) return;
   if (message.command === "calibrate") return calibrate(message);
   if (message.sceneId && (message.sceneId !== canvas.scene.id)) return;
+  if ((message.command === "view") && message.levelId && (message.levelId !== canvas.level?.id)
+    && canvas.scene.levels.has(message.levelId)) {
+    await canvas.scene.view({ level: message.levelId });
+    if (!live() || (canvas.scene.id !== message.sceneId)) return;
+  }
   const duration = message.instant ? 0 : panDuration();
   switch (message.command) {
     case "view": return command({ x: message.x, y: message.y, scale: message.scale }, duration);
@@ -271,6 +279,7 @@ function report() {
     const [w, h] = canvas.screenDimensions;
     emit("report", {
       sceneId: canvas.scene.id,
+      levelId: canvas.level?.id ?? null,
       ...current(),
       w,
       h,
@@ -286,7 +295,8 @@ function report() {
 
 function onCanvasReady() {
   if (!isDisplayUser()) return;
-  configKey = null;
+  if (canvas.scene?.id !== drawnSceneId) configKey = null;
+  drawnSceneId = canvas.scene?.id ?? null;
   observeLayout();
   measureInsets();
   apply({ duration: 0 });
